@@ -12,8 +12,11 @@ Static site (HTML/CSS/JS) for GitHub Pages. No build step required.
 - `tips.html` + `tip-*.html` — Tips section, one page per tip (matches the Instagram posts)
 - `client-stories.html` — Client stories (Candidly Speaking and a solo therapy practice). `case-study-candidly-speaking.html` forwards there
 - `styles.css` — All styling (design tokens at the top under `:root`)
-- `script.js` — Nav menu, FAQ accordion, scroll reveal, hero parallax, footer year, cookie choice notice
-- `about-header-bg.jpg` — Hero background (optimized)
+- `script.js` — Nav menu, FAQ accordion, the travelling bloom and stem on the home page, booking click tracking, footer year, cookie choice notice
+- `coaching.html` — One-on-one tech coaching for individuals
+- `book.html` — Booking page with the Google Calendar schedule embedded
+- `bloom.svg`, `bloom-mark.svg`, `sprig.svg` — Botanical artwork drawn in code
+- `logo.svg`, `logo-light.svg`, `logo-on-gold.svg`, `logo-stacked.svg`, `logo-stacked-light.svg`, `logo-avatar.svg`, `logo-avatar.png`, `favicon.svg` — Logo files (December 2026 redesign)
 - `bio-photo.jpg` — Bio photo (optimized)
 - `logo.png`, `favicon.png`, `og-image.jpg` — Brand assets
 - `sitemap.xml`, `robots.txt`, `CNAME` — Hosting/SEO config
@@ -26,9 +29,10 @@ The old `bio photo.jpeg` and `about-header-bg.png` are no longer used and can be
 - **Add more testimonials:** in `index.html`, copy the `<figure class="feature-quote">`
   block in the testimonials section and update the quote, initials (`av`), name (`b`),
   and role (`small`).
-- **Booking link:** the Google Calendar URL appears in each page. Search for
-  `calendar.google.com` to update it everywhere.
-- **Colors/fonts:** edit the variables under `:root` in `styles.css`.
+- **Booking link:** every button goes to `book.html`, which embeds the Google Calendar
+  schedule. Search for `calendar.google.com` in `book.html` to update it.
+- **Colors/fonts:** edit the variables under `:root` in `styles.css`. Headlines use
+  Bricolage Grotesque and reading text uses Lora.
 
 ## SEO included
 Unique titles/descriptions, canonical URLs, Open Graph + Twitter cards,

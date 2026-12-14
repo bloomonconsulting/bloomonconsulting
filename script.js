@@ -2,7 +2,11 @@
 (function () {
   'use strict';
 
-  // Sticky nav shadow on scroll
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+  if (!reduce) root.classList.add('js-motion');
+
+  // Nav line appears once the page scrolls
   var nav = document.getElementById('nav');
   if (nav) {
     var onScroll = function () { nav.classList.toggle('scrolled', window.scrollY > 10); };
@@ -53,29 +57,100 @@
     });
   });
 
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ---- Motion: the bloom travels between stops, the stem grows, underlines draw ----
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  var visible = function (el) { return el.offsetParent !== null; };
 
-  // Subtle hero parallax
-  var bg = document.getElementById('heroBg');
-  if (bg && !reduce) {
-    window.addEventListener('scroll', function () {
-      var y = window.scrollY;
-      if (y < 900) bg.style.transform = 'translateY(' + (y * 0.18) + 'px)';
+  var live = document.getElementById('bloomLive');
+  var liveHome = live ? live.parentNode : null;
+  var spinners = [].slice.call(document.querySelectorAll('.scroll-spin'));
+  var stemGrid = document.querySelector('.how-grid');
+  var stemPath = stemGrid ? stemGrid.querySelector('.stem path') : null;
+  var stops = [], base = 0, vh = window.innerHeight, pointerTurn = 0;
+
+  var measure = function () {
+    vh = window.innerHeight;
+    if (!live || reduce) return;
+    stops = [].slice.call(document.querySelectorAll('[data-bloom-stop]')).filter(visible).map(function (el) {
+      var r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 + window.scrollX, y: r.top + r.height / 2 + window.scrollY, s: r.width };
+    });
+    if (!stops.length) {
+      // No stops on screen (for example the home page is hidden): put the bloom back where it started.
+      if (live.parentNode !== liveHome) liveHome.appendChild(live);
+      live.classList.remove('is-live');
+      live.style.cssText = '';
+      return;
+    }
+    base = 0;
+    stops.forEach(function (s, i) {
+      base = Math.max(base, s.s);
+      s.key = i === 0 ? Math.max(0, Math.min(s.y - vh / 2, 0)) : Math.max(stops[i - 1].key + 1, s.y - vh / 2);
+    });
+    if (live.parentNode !== document.body) document.body.appendChild(live);
+    live.classList.add('is-live');
+    live.style.width = live.style.height = base + 'px';
+  };
+
+  var update = function () {
+    var y = window.scrollY;
+    if (live && !reduce && stops.length) {
+      var i = 0;
+      while (i < stops.length - 1 && y >= stops[i + 1].key) i++;
+      var a = stops[i], b = stops[i + 1], t = 0;
+      if (b) {
+        var win = Math.min(b.key - a.key, vh * 0.9);
+        t = ease(clamp((y - (b.key - win)) / win));
+      } else { b = a; }
+      var x = a.x + (b.x - a.x) * t;
+      var yy = (a.y - y) + ((b.y - y) - (a.y - y)) * t;
+      var s = a.s + (b.s - a.s) * t;
+      live.style.transform = 'translate3d(' + (x - base / 2) + 'px,' + (yy - base / 2) + 'px,0) scale(' + (s / base) + ')';
+      live.style.setProperty('--rot', (y * 0.09 + pointerTurn).toFixed(2));
+    }
+    if (!reduce) {
+      for (var k = 0; k < spinners.length; k++) spinners[k].style.setProperty('--spin', (y * 0.05).toFixed(2));
+      if (stemPath && visible(stemGrid)) {
+        var r = stemGrid.getBoundingClientRect();
+        stemPath.style.strokeDashoffset = 1 - clamp((vh * 0.72 - r.top) / r.height);
+      }
+    }
+  };
+
+  var ticking = false;
+  var requestUpdate = function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; update(); });
+  };
+  var refresh = function () { measure(); update(); };
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', refresh);
+  window.addEventListener('load', refresh);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+  refresh();
+
+  // The bloom turns a little toward the pointer on screens with a mouse
+  if (live && !reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    window.addEventListener('pointermove', function (e) {
+      pointerTurn = (e.clientX / window.innerWidth - 0.5) * 14 + (e.clientY / vh - 0.5) * 8;
+      requestUpdate();
     }, { passive: true });
   }
 
-  // Scroll reveal
-  var reveals = document.querySelectorAll('.reveal');
-  if (reveals.length) {
+  // Things that play once when they come into view
+  var once = document.querySelectorAll('.mark-line, .beat');
+  if (once.length) {
     if (reduce || !('IntersectionObserver' in window)) {
-      reveals.forEach(function (el) { el.classList.add('in'); });
+      once.forEach(function (el) { el.classList.add('in'); });
     } else {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
         });
-      }, { threshold: 0.12 });
-      reveals.forEach(function (el) { io.observe(el); });
+      }, { rootMargin: '0px 0px -22% 0px' });
+      once.forEach(function (el) { io.observe(el); });
     }
   }
 
@@ -96,6 +171,16 @@
     window.addEventListener('scroll', toggleMb, { passive: true });
     toggleMb();
   }
+
+  // Count clicks on booking links so it is clear which pages lead to calls
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || typeof window.gtag !== 'function') return;
+    var href = a.getAttribute('href') || '';
+    if (/(^|\/)book$/.test(href) || href.indexOf('calendar.google.com') !== -1) {
+      window.gtag('event', 'book_click', { link_text: (a.textContent || '').trim(), page_path: location.pathname });
+    }
+  });
 
   // Current year in the footer
   var yr = document.getElementById('year');
