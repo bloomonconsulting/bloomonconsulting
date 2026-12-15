@@ -67,7 +67,7 @@
   var spinners = [].slice.call(document.querySelectorAll('.scroll-spin'));
   var stemGrid = document.querySelector('.how-grid');
   var stemPath = stemGrid ? stemGrid.querySelector('.stem path') : null;
-  var stops = [], base = 0, vh = window.innerHeight, pointerTurn = 0;
+  var stops = [], base = 0, vh = window.innerHeight, pointerTurn = 0, lastSize = 0;
 
   var measure = function () {
     vh = window.innerHeight;
@@ -90,7 +90,7 @@
     });
     if (live.parentNode !== document.body) document.body.appendChild(live);
     live.classList.add('is-live');
-    live.style.width = live.style.height = base + 'px';
+    lastSize = 0;
   };
 
   var update = function () {
@@ -106,7 +106,10 @@
       var x = a.x + (b.x - a.x) * t;
       var yy = (a.y - y) + ((b.y - y) - (a.y - y)) * t;
       var s = a.s + (b.s - a.s) * t;
-      live.style.transform = 'translate3d(' + (x - base / 2) + 'px,' + (yy - base / 2) + 'px,0) scale(' + (s / base) + ')';
+      // Size the bloom itself and land it on whole pixels, so the drawing stays sharp at every stop
+      var size = Math.round(s);
+      if (size !== lastSize) { live.style.width = live.style.height = size + 'px'; lastSize = size; }
+      live.style.transform = 'translate(' + Math.round(x - size / 2) + 'px,' + Math.round(yy - size / 2) + 'px)';
       live.style.setProperty('--rot', (y * 0.09 + pointerTurn).toFixed(2));
     }
     if (!reduce) {

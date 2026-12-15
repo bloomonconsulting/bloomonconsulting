@@ -65,17 +65,17 @@ img{display:block; max-width:100%; height:auto}
 .hero-inner{position:relative; z-index:2; width:100%; max-width:var(--maxw); margin-inline:auto; padding:clamp(4rem,9vw,7rem) clamp(1.25rem,5vw,3.25rem)}
 .hero h1{color:var(--ivory); font-size:clamp(3rem,6.5vw,5.9rem); line-height:.96; letter-spacing:-.04em; max-width:7.7em; text-wrap:initial}
 .hero h1 .w{display:inline-block; overflow:hidden; vertical-align:bottom; padding-bottom:.14em; margin-bottom:-.14em}
-.hero h1 .w>span{display:inline-block; animation:wordUp .95s var(--ease) both}
+.hero h1 .w>span{display:inline-block; animation:wordUp .95s var(--ease) backwards}
 @keyframes wordUp{from{transform:translateY(115%) rotate(4deg)}}
 .hero-stop{position:absolute; z-index:1; right:max(-11vw,-180px); top:50%; width:min(52vw,700px); aspect-ratio:1; transform:translateY(-50%)}
 
 /* the travelling bloom */
 .bloom-live{position:absolute; inset:0; pointer-events:none}
 .bloom-live svg{display:block; width:100%; height:100%; overflow:visible}
-.bloom-live.is-live{position:fixed; inset:auto; left:0; top:0; z-index:1; will-change:transform}
+.bloom-live.is-live{position:fixed; inset:auto; left:0; top:0; z-index:1}
 .bloom-live .spin{transform:rotate(calc(var(--rot,0) * var(--k,1) * 1deg))}
 .bloom-live .s1{--k:1} .bloom-live .s2{--k:-.55} .bloom-live .s3{--k:1.5} .bloom-live .s4{--k:-1.1}
-.bloom-live .ring{animation:ringOpen 1.5s var(--ease-back) both}
+.bloom-live .ring{animation:ringOpen 1.5s var(--ease-back) backwards}
 .bloom-live .r5{animation-delay:.15s} .bloom-live .r4{animation-delay:.3s} .bloom-live .r3{animation-delay:.48s} .bloom-live .r2{animation-delay:.66s} .bloom-live .r1{animation-delay:.84s}
 @keyframes ringOpen{from{transform:scale(.02) rotate(-110deg); opacity:0}}
 [data-bloom-stop]{pointer-events:none}
@@ -135,7 +135,7 @@ img{display:block; max-width:100%; height:auto}
 .how-grid{--col:clamp(70px,11vw,140px); --gap:clamp(1rem,3vw,2.5rem); display:grid; grid-template-columns:var(--col) minmax(0,720px); gap:var(--gap)}
 .stem-col{position:relative}
 .how-stop{aspect-ratio:1; width:100%}
-.stem{position:absolute; left:0; right:0; top:calc(var(--col) * .55); bottom:0}
+.stem{position:absolute; left:0; right:0; top:calc(var(--col) * .92); bottom:0}
 .stem svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
 .stem path{fill:none; stroke:var(--sage); stroke-width:5; stroke-linecap:round; vector-effect:non-scaling-stroke; stroke-dasharray:1; stroke-dashoffset:0}
 .story{padding-top:calc(var(--col) * 1.2)}
@@ -281,11 +281,11 @@ img{display:block; max-width:100%; height:auto}
 /* ===== INNER PAGE HEADERS ===== */
 .page-hero{position:relative; background:var(--teal-deep); color:var(--ivory); overflow:clip}
 .page-hero .inner{position:relative; z-index:2; max-width:var(--maxw); margin-inline:auto; padding:clamp(4rem,9vw,7rem) clamp(1.25rem,5vw,3.25rem)}
-.page-hero h1{color:var(--ivory); font-size:clamp(2.5rem,6vw,4.8rem); letter-spacing:-.035em; max-width:12em; animation:fadeUp .9s var(--ease) .1s both}
+.page-hero h1{color:var(--ivory); font-size:clamp(2.5rem,6vw,4.8rem); letter-spacing:-.035em; max-width:12em; animation:fadeUp .9s var(--ease) .1s backwards}
 .page-hero h1 em{font-style:normal}
-.page-hero p{font-size:clamp(1.1rem,1.8vw,1.3rem); max-width:30em; color:rgba(251,246,234,.95); animation:fadeUp .9s var(--ease) .28s both}
+.page-hero p{font-size:clamp(1.1rem,1.8vw,1.3rem); max-width:30em; color:rgba(251,246,234,.95); animation:fadeUp .9s var(--ease) .28s backwards}
 .ph-bloom{position:absolute; z-index:1; right:max(-7vw,-110px); top:50%; width:min(40vw,460px); aspect-ratio:1; margin-top:calc(min(40vw,460px) / -2); pointer-events:none}
-.ph-bloom img{width:100%; height:100%; animation:ringOpen 1.4s var(--ease-back) .15s both}
+.ph-bloom img{width:100%; height:100%; animation:ringOpen 1.4s var(--ease-back) .15s backwards}
 
 /* services */
 .pricing{display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; align-items:stretch}
